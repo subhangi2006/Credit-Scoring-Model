@@ -1,71 +1,115 @@
 # Credit Scoring Model
 
-A machine learning project that predicts whether a credit card client is likely to default on the next payment. The project compares Logistic Regression and Random Forest using a reproducible preprocessing and evaluation pipeline.
+A machine-learning project that predicts whether a credit-card client is likely to default on the next payment. It compares **Logistic Regression** with **Random Forest** using a reproducible preprocessing and evaluation pipeline.
 
-## Project status
+> This repository contains the project code and instructions. Add the dataset locally before training; raw data and trained model files are intentionally excluded from Git.
 
-This repository contains the project structure and training pipeline. Model metrics and trained model files are generated locally when the pipeline is run; no performance results are claimed in advance.
+## Project workflow
+
+1. Load and validate the dataset.
+2. Separate the target from input features and remove an ID column if present.
+3. Split data into training and testing sets using stratification.
+4. Impute missing values, scale numeric features, and one-hot encode categorical features.
+5. Train Logistic Regression and Random Forest.
+6. Compare accuracy, precision, recall, F1-score, and ROC-AUC.
+7. Save trained pipelines and evaluation metrics locally.
 
 ## Dataset
 
-Use the **Default of Credit Card Clients** dataset. Download the dataset from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) and place the CSV or Excel file in `data/`.
+The project is designed for the **Default of Credit Card Clients** dataset (UCI Machine Learning Repository).
 
-Expected target column: `default.payment.next.month` (also accepts `default payment next month`). The script also accepts common UCI feature columns such as `LIMIT_BAL`, `SEX`, `EDUCATION`, `MARRIAGE`, `AGE`, `PAY_0`–`PAY_6`, `BILL_AMT1`–`BILL_AMT6`, and `PAY_AMT1`–`PAY_AMT6`.
+Download the CSV and place it at:
 
-> Do not upload private customer financial data. The public UCI dataset is intended for this educational project.
+```text
+data/default_of_credit_card_clients.csv
+```
+
+The CSV should include the target column `default.payment.next.month` (or `default payment next month`). The target must be encoded as 0 = no default and 1 = default.
+
+Dataset source: https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
+
+Do not commit private, licensed, or large raw datasets unless you have permission to redistribute them.
 
 ## Setup
 
+Python 3.10 or later is recommended.
+
 ```bash
-git clone https://github.com/subhangi2006/Credit-Scoring-Model.git
-cd Credit-Scoring-Model
 python -m venv .venv
 ```
 
 Activate the environment:
 
-- Windows PowerShell: `.venv\\Scripts\\Activate.ps1`
-- macOS/Linux: `source .venv/bin/activate`
-
-Install dependencies and run training:
-
-```bash
-pip install -r requirements.txt
-python src/train.py --data data/default_of_credit_card_clients.csv
+**Windows**
+```powershell
+.venv\Scripts\activate
 ```
 
-For an Excel dataset, pass its path with `--data`, for example:
-
+**macOS / Linux**
 ```bash
-python src/train.py --data data/default_of_credit_card_clients.xls
+source .venv/bin/activate
 ```
 
-## What the pipeline does
+Install dependencies:
 
-1. Loads the dataset and identifies the target column.
-2. Removes identifier columns when present.
-3. Splits the data into stratified training and test sets.
-4. Imputes missing values and scales numeric features; categorical features are one-hot encoded.
-5. Trains Logistic Regression and Random Forest models.
-6. Reports accuracy, precision, recall, F1-score, ROC-AUC, and a confusion matrix.
-7. Saves the best model pipeline and evaluation metrics under `models/` and `reports/`.
+```bash
+python -m pip install -r requirements.txt
+```
 
-Preprocessing is fitted only on the training data through scikit-learn pipelines to avoid data leakage.
+## Train and evaluate
+
+Run from the repository root:
+
+```bash
+python src/train.py
+```
+
+If your dataset is stored elsewhere:
+
+```bash
+python src/train.py --data path/to/your_dataset.csv
+```
+
+The training script creates:
+
+- `models/logistic_regression.joblib`
+- `models/random_forest.joblib`
+- `reports/metrics.json`
+
+These generated files are ignored by Git.
+
+## Generate predictions
+
+Prepare a CSV containing the same feature columns used during training (do not include the target column), then run:
+
+```bash
+python src/predict.py --input path/to/new_clients.csv
+```
+
+The default model is the saved Random Forest pipeline. Specify another model with `--model`. Predictions are written to `predictions.csv` by default.
+
+## Evaluation
+
+The test set is kept separate from model fitting. Compare models using precision, recall, F1-score, and ROC-AUC in addition to accuracy. Credit-default data can be imbalanced, so accuracy alone may be misleading.
+
+No performance numbers are published in this README because they must be generated by running the code on the selected dataset.
 
 ## Repository structure
 
 ```text
 Credit-Scoring-Model/
-├── data/                 # Place the downloaded dataset here (not committed)
-├── models/               # Generated model artifacts (not committed)
-├── reports/              # Generated evaluation metrics
+├── data/                 # Place dataset here (not committed)
+├── models/               # Saved pipelines (not committed)
+├── reports/              # Evaluation output (not committed)
 ├── src/
-│   └── train.py          # End-to-end training and evaluation
+│   ├── preprocess.py
+│   ├── train.py
+│   └── predict.py
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## Important note
+## Limitations and responsible use
 
-This is an academic machine learning demonstration, not a real credit-underwriting system. Credit decisions are high impact and require fairness testing, explainability, data governance, and human oversight before any real-world use.
+This is an educational machine-learning project, not a production credit decision system. Credit decisions can materially affect people. Real-world use requires appropriate authorization, privacy safeguards, fairness and bias testing, explainability, validation, monitoring, and human oversight.
